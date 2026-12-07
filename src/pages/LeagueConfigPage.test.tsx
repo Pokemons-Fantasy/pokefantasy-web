@@ -334,3 +334,32 @@ describe('LeagueConfigPage — fecha de inicio con la temporada empezada', () =>
     expect(screen.getByText('Sábado de la jornada 1. Cada jornada dura una semana.')).toBeInTheDocument();
   });
 });
+
+describe('LeagueConfigPage: formato', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    useAuthStore.setState({ username: 'admin1' });
+    mockedDraftStatus.mockResolvedValue(null);
+    mockedLeagueSettings.mockResolvedValue(SETTINGS);
+    mockedClosedList.mockResolvedValue([]);
+  });
+
+  it('liga express: sección Formato y sin fecha de inicio ni ventanas', async () => {
+    mockedLeagueDetail.mockResolvedValue({ ...LEAGUE, format: 'EXPRESS', expressWeekend: '2026-12-12' });
+    renderPage();
+
+    expect(await screen.findByRole('heading', { name: 'Formato' })).toBeInTheDocument();
+    await screen.findByLabelText('Monedas por victoria');
+    expect(screen.queryByLabelText('Fecha del primer fin de semana')).not.toBeInTheDocument();
+    expect(screen.queryByText('Cierre de la ventana de robos')).not.toBeInTheDocument();
+  });
+
+  it('liga normal: sección Formato y el calendario sigue', async () => {
+    mockedLeagueDetail.mockResolvedValue(LEAGUE);
+    renderPage();
+
+    expect(await screen.findByRole('heading', { name: 'Formato' })).toBeInTheDocument();
+    expect(await screen.findByLabelText('Fecha del primer fin de semana')).toBeInTheDocument();
+    expect(screen.getByText('Cierre de la ventana de robos')).toBeInTheDocument();
+  });
+});

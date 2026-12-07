@@ -65,7 +65,11 @@
   cursor: not-allowed;
 }
 
-/* Formato al crear una liga: radios Normal / Express */
+/* Sección Formato de Configuración: fuera del formulario de ajustes, con su propio botón */
+.config-form-format { margin-bottom: 1rem; }
+.config-readonly { margin: 0; font-weight: 600; }
+
+/* Formato de la liga: radios Normal / Express */
 .format-choice { margin-top: 0.9rem; }
 .format-option { display: flex; align-items: center; gap: 0.5rem; font-size: 0.9rem; cursor: pointer; }
 .format-option input { accent-color: var(--accent); }

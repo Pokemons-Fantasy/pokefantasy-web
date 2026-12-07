@@ -19,6 +19,8 @@ import { SkeletonTable } from '../components/SkeletonTable';
 import CoinsMarketSection from '../components/leagueConfig/CoinsMarketSection';
 import DraftSettingsSection from '../components/leagueConfig/DraftSettingsSection';
 import CalendarSection from '../components/leagueConfig/CalendarSection';
+import FormatSection from '../components/leagueConfig/FormatSection';
+import { isExpress } from '../utils/express';
 import SaveBar from '../components/SaveBar';
 import ConfirmDialog from '../components/ConfirmDialog';
 import Notice from '../components/Notice';
@@ -285,6 +287,19 @@ export default function LeagueConfigPage() {
               </Notice>
             )}
 
+            {league && (
+              <div className="config-form config-form-format animate-in">
+                <FormatSection
+                  key={`${league.format ?? 'STANDARD'}-${league.expressWeekend ?? ''}`}
+                  leagueId={leagueId!}
+                  league={league}
+                  isAdmin={!!isAdmin}
+                  draftInProgress={draftInProgress}
+                  schedule={schedule}
+                />
+              </div>
+            )}
+
             <form id="settings-form" onSubmit={handleSubmit} className="config-form animate-in">
               <CoinsMarketSection form={form} setField={setField} disabled={fieldsDisabled || saving} />
               <DraftSettingsSection
@@ -296,9 +311,12 @@ export default function LeagueConfigPage() {
                 poolSize={beforeDraft ? pool?.length : undefined}
                 seasonTiers={draftCompleted ? { manageHref: isAdmin ? `/leagues/${leagueId}/tiers` : undefined } : undefined}
               />
-              <CalendarSection form={form} setField={setField} disabled={fieldsDisabled || saving}
-                seasonStarted={schedule?.seasonStarted} canShift={!!isAdmin}
-                nothingToShift={!!schedule && !schedule.jornadas.some((j) => j.shiftable)} />
+              {/* Express: sin fecha de inicio ni ventanas semanales (el torneo es el finde de la sección Formato) */}
+              {!isExpress(league) && (
+                <CalendarSection form={form} setField={setField} disabled={fieldsDisabled || saving}
+                  seasonStarted={schedule?.seasonStarted} canShift={!!isAdmin}
+                  nothingToShift={!!schedule && !schedule.jornadas.some((j) => j.shiftable)} />
+              )}
               <BattleSection form={form} setField={setField} disabled={fieldsDisabled || saving} />
             </form>
 
