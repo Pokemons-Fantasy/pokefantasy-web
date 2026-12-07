@@ -73,6 +73,9 @@
 .format-choice { margin-top: 0.9rem; }
 .format-option { display: flex; align-items: center; gap: 0.5rem; font-size: 0.9rem; cursor: pointer; }
 .format-option input { accent-color: var(--accent); }
+/* Bloqueado (calendario ya generado): que se siga viendo cuál es el formato de la liga */
+.format-option:has(input:checked) { font-weight: 600; }
+.config-field .format-option input:disabled:checked { opacity: 1; }
 
 .config-hint {
   font-size: 0.75rem;
