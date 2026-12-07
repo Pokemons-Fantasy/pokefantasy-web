@@ -71,3 +71,14 @@ describe('TeamsSummaryCard', () => {
     expect(screen.getByText(/120/)).toBeInTheDocument();
   });
 });
+
+describe('TeamsSummaryCard en express', () => {
+  it('un solo chip "Mercado" y sin jornada', () => {
+    renderCard({ summary: { ...SUMMARY, roundNumber: null, market: { open: true, text: 'abierto · cierra dom 23:59' } } });
+    const market = screen.getByRole('status', { name: 'Estado del mercado' });
+    expect(market).toHaveTextContent('Mercado');
+    expect(market).toHaveTextContent('abierto · cierra dom 23:59');
+    expect(market).not.toHaveTextContent('Robos');
+    expect(screen.queryByText(/Jornada/)).not.toBeInTheDocument();
+  });
+});

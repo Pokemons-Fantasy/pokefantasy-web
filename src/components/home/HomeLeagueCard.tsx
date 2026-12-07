@@ -67,7 +67,8 @@ function SeasonCard({ league, username, schedule, base }: {
   // Liga express: el torneo es un finde; en vez de jornadas, tu próximo rival
   const express = isExpress(league) || isExpress(schedule);
   const weekend = express ? league.expressWeekend ?? schedule?.expressWeekend ?? null : null;
-  const tournamentOver = !summary?.current || (!!weekend && tournamentPhase(weekend, now) === 'finished');
+  // El torneo (y su mercado) dura hasta el lunes 00:00 aunque ya no queden partidos; sin finde, cuando no quedan
+  const tournamentOver = weekend ? tournamentPhase(weekend, now) === 'finished' : !summary?.current;
 
   return (
     <article className="home-league home-league-season">
@@ -93,7 +94,7 @@ function SeasonCard({ league, username, schedule, base }: {
             </p>
           )}
           {summary.last && <p className="home-league-last">Último: {myResultText(summary.last)}</p>}
-          {summary.current && schedule && <MarketStatus schedule={schedule} />}
+          {!tournamentOver && schedule && <MarketStatus schedule={schedule} />}
         </>
       )}
 

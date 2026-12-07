@@ -296,6 +296,7 @@ export default function LeagueConfigPage() {
                   isAdmin={!!isAdmin}
                   draftInProgress={draftInProgress}
                   schedule={schedule}
+                  scheduleLoading={draftCompleted && schedule === undefined}
                 />
               </div>
             )}

@@ -74,6 +74,15 @@ describe('FormatSection', () => {
     await waitFor(() => expect(updateLeagueFormat).toHaveBeenCalledWith('l1', 'EXPRESS', '2026-12-19'));
   });
 
+  it('mientras carga el calendario no se guarda (no se sabría si hay que confirmar)', async () => {
+    renderSection({ league: EXPRESS, schedule: undefined, scheduleLoading: true });
+
+    await userEvent.selectOptions(screen.getByLabelText('Fin de semana del torneo'), '2026-12-19');
+
+    expect(screen.getByRole('button', { name: 'Guardar formato' })).toBeDisabled();
+    expect(screen.getByRole('radio', { name: 'Normal' })).toBeDisabled();
+  });
+
   it('con calendario el formato no se cambia', () => {
     renderSection({ league: EXPRESS, schedule: schedule() });
 

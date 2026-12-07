@@ -14,6 +14,8 @@ interface Props {
   draftInProgress: boolean;
   /** Calendario: existe desde que termina el draft (null si no hay; undefined mientras carga). */
   schedule: ScheduleResponse | null | undefined;
+  /** El calendario existe (draft completado) pero aún no ha llegado: sin él no se sabe si mover el finde borra alineaciones. */
+  scheduleLoading?: boolean;
 }
 
 /**
@@ -21,7 +23,7 @@ interface Props {
  * barra de cambios de los ajustes. Lo que se deshabilita aquí solo refleja las reglas del back, que es quien valida.
  * El padre la remonta (`key`) cuando cambia lo guardado, para partir de los valores nuevos.
  */
-export default function FormatSection({ leagueId, league, isAdmin, draftInProgress, schedule }: Props) {
+export default function FormatSection({ leagueId, league, isAdmin, draftInProgress, schedule, scheduleLoading = false }: Props) {
   const queryClient = useQueryClient();
   const addToast = useToastStore((s) => s.addToast);
   const savedFormat: LeagueFormat = league.format ?? 'STANDARD';
@@ -59,7 +61,7 @@ export default function FormatSection({ leagueId, league, isAdmin, draftInProgre
   }
 
   const hasSchedule = !!schedule;
-  const formatLocked = hasSchedule || draftInProgress;
+  const formatLocked = hasSchedule || draftInProgress || scheduleLoading;
   const formatHint = hasSchedule
     ? 'El formato solo se puede cambiar hasta que termine el draft.'
     : draftInProgress ? 'Con el draft en curso solo se puede mover el fin de semana.' : null;
@@ -103,7 +105,7 @@ export default function FormatSection({ leagueId, league, isAdmin, draftInProgre
       )}
 
       <div>
-        <button type="button" className="btn-primary" disabled={!changed || saving} onClick={submit}>
+        <button type="button" className="btn-primary" disabled={!changed || saving || scheduleLoading} onClick={submit}>
           {saving ? 'Guardando...' : 'Guardar formato'}
         </button>
       </div>
