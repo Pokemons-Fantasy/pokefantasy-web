@@ -8,15 +8,15 @@ import StealModal from '../../components/teams/StealModal';
 import SetPriceModal from '../../components/teams/SetPriceModal';
 import ReleaseModal from '../../components/teams/ReleaseModal';
 import { releaseReward } from '../../utils/tiers';
-import { teamFullText } from '../../utils/teams';
+import { teamFullFor } from '../../utils/teams';
 import type { TeamsPageModel } from './useTeamsPage';
 
 /** Modales de Equipos (robar, intercambiar, banquillo, precio, liberar, intercambios, ficha). Igual en escritorio y móvil. */
 export default function TeamsModals({ model }: { model: TeamsPageModel }) {
   const {
-    leagueId, username, modalBench, setModalBench, benchGoingToSwap, setBenchGoingToSwap, rivalModalPick, setRivalModalPick, rivalGoingToSteal, setRivalGoingToSteal, modalSetPrice, setModalSetPrice, releaseModalPick, setReleaseModalPick, showTradesModal, setShowTradesModal, modalProposeTrade, setModalProposeTrade, detailEntry, setDetailEntry, tierByName, leagueSettings, swapWindowClosed, effectiveStealPrice, doSwap, swapping, doSteal, stealing, doSetPrice, settingPrice, doBuy, buying, doRelease, releasing, myTeam, myBalance, maxTeamSize,
+    leagueId, username, modalBench, setModalBench, benchGoingToSwap, setBenchGoingToSwap, rivalModalPick, setRivalModalPick, rivalGoingToSteal, setRivalGoingToSteal, modalSetPrice, setModalSetPrice, releaseModalPick, setReleaseModalPick, showTradesModal, setShowTradesModal, modalProposeTrade, setModalProposeTrade, detailEntry, setDetailEntry, tierByName, leagueSettings, swapWindowClosed, effectiveStealPrice, doSwap, swapping, doSteal, stealing, doSetPrice, settingPrice, doBuy, buying, doRelease, releasing, myTeam, myBalance,
   } = model;
-  const teamFull = teamFullText(myTeam?.picks.length ?? 0, maxTeamSize);
+  const teamFull = teamFullFor(myTeam?.picks.length ?? 0, leagueSettings);
 
   return (
     <>

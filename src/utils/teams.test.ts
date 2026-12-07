@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { deriveTeams, isPickLocked, teamFullText } from './teams';
+import { deriveTeams, isPickLocked, teamFullFor, teamFullText } from './teams';
 import type { DraftStatus, DraftPick } from '../api/pokemons';
 
 function pick(username: string, pokemonId: number, pokemonName = `mon-${pokemonId}`): DraftPick {
@@ -88,5 +88,22 @@ describe('teamFullText', () => {
 
   it('por encima del máximo: el tamaño real', () => {
     expect(teamFullText(11, 10)).toContain('(11/10)');
+  });
+});
+
+describe('teamFullFor', () => {
+  it('sin los ajustes cargados no bloquea (el tope aún no se sabe)', () => {
+    expect(teamFullFor(15, undefined)).toBeNull();
+  });
+
+  it('con el tope de la liga', () => {
+    expect(teamFullFor(15, { maxTeamSize: 20 })).toBeNull();
+    expect(teamFullFor(20, { maxTeamSize: 20 })).toContain('(20/20)');
+  });
+
+  it('sin maxTeamSize, o no positivo, usa 10 como el back', () => {
+    expect(teamFullFor(10, {})).toContain('(10/10)');
+    expect(teamFullFor(10, { maxTeamSize: 0 })).toContain('(10/10)');
+    expect(teamFullFor(9, { maxTeamSize: null })).toBeNull();
   });
 });
