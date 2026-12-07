@@ -11,17 +11,20 @@ interface StealModalProps {
   myBalance: number;
   tierByName: Map<string, Tier | null | undefined>;
   stealing: boolean;
+  /** Motivo por el que tu equipo no admite más Pokémon (`teamFullText`); sin él, se puede robar si llega el saldo. */
+  teamFull?: string | null;
   onConfirm: () => void;
   onClose: () => void;
   onBack?: () => void;
 }
 
 export default function StealModal({
-  pick, stealPrice, myBalance, tierByName, stealing, onConfirm, onClose, onBack,
+  pick, stealPrice, myBalance, tierByName, stealing, teamFull = null, onConfirm, onClose, onBack,
 }: StealModalProps) {
   const titleId = useId();
   const tier = tierByName.get(pick.pokemonName);
   const canAfford = myBalance >= stealPrice;
+  const canSteal = canAfford && !teamFull;
 
   return (
     <Modal labelledBy={titleId} onClose={onClose} canClose={!stealing} style={{ maxWidth: 440 }}>
@@ -71,8 +74,8 @@ export default function StealModal({
 
       {/* Balance + rival gets */}
       <div style={{
-        background: canAfford ? 'var(--success-bg)' : 'var(--danger-bg)',
-        border: `1px solid ${canAfford ? 'var(--success-border)' : 'var(--danger-border)'}`,
+        background: canSteal ? 'var(--success-bg)' : 'var(--danger-bg)',
+        border: `1px solid ${canSteal ? 'var(--success-border)' : 'var(--danger-border)'}`,
         borderRadius: 10,
         padding: '0.75rem 1rem',
         display: 'flex',
@@ -89,7 +92,7 @@ export default function StealModal({
             💰 {myBalance}
           </span>
         </div>
-        {canAfford && (
+        {canSteal && (
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
             <span style={{ fontSize: '0.8rem', color: 'var(--text-3)' }}>
               ⚠️ {pick.username} recibirá
@@ -99,9 +102,9 @@ export default function StealModal({
             </span>
           </div>
         )}
-        {!canAfford && (
+        {!canSteal && (
           <span style={{ fontSize: '0.8rem', color: 'var(--danger)', fontWeight: 600 }}>
-            Te faltan {coinsLabel(stealPrice - myBalance)}
+            {teamFull ?? `Te faltan ${coinsLabel(stealPrice - myBalance)}`}
           </span>
         )}
       </div>
@@ -118,9 +121,9 @@ export default function StealModal({
         )}
         <button
           className="btn-primary"
-          disabled={!canAfford || stealing}
+          disabled={!canSteal || stealing}
           onClick={onConfirm}
-          style={canAfford ? { background: 'rgba(239,68,68,0.85)' } : undefined}
+          style={canSteal ? { background: 'rgba(239,68,68,0.85)' } : undefined}
         >
           {stealing ? 'Robando…' : `Robar → 💰 ${stealPrice}`}
         </button>

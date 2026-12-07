@@ -11,6 +11,8 @@ interface BenchActionModalProps {
   myBalance: number;
   tierByName: Map<string, Tier | null | undefined>;
   buying: boolean;
+  /** Motivo por el que tu equipo no admite más Pokémon (`teamFullText`); intercambiar sigue permitido. */
+  teamFull?: string | null;
   onChooseSwap: () => void;
   onBuyConfirm: () => void;
   onClose: () => void;
@@ -18,13 +20,14 @@ interface BenchActionModalProps {
 
 export default function BenchActionModal({
   benchEntry, myPicks, myBalance, tierByName,
-  buying, onChooseSwap, onBuyConfirm, onClose,
+  buying, teamFull = null, onChooseSwap, onBuyConfirm, onClose,
 }: BenchActionModalProps) {
   const titleId = useId();
   const [view, setView] = useState<'choose' | 'buy'>('choose');
 
   const price = benchEntry.price ?? 0;
   const canAffordBuy = myBalance >= price;
+  const canBuy = canAffordBuy && !teamFull;
   const hasTeam = myPicks.length > 0;
 
   const tier = (benchEntry.tier as Tier | undefined) ?? tierByName.get(benchEntry.pokemonName);
@@ -102,16 +105,16 @@ export default function BenchActionModal({
               display: 'flex', flexDirection: 'column', alignItems: 'center',
               gap: '0.4rem', padding: '1rem', borderRadius: 10,
               border: '2px solid var(--border)', height: 'auto',
-              opacity: canAffordBuy ? 1 : 0.5,
+              opacity: canBuy ? 1 : 0.5,
             }}
-            onClick={() => canAffordBuy && setView('buy')}
-            disabled={!canAffordBuy}
-            title={!canAffordBuy ? `Necesitas ${coinsLabel(price)} (tienes ${myBalance})` : undefined}
+            onClick={() => canBuy && setView('buy')}
+            disabled={!canBuy}
+            title={teamFull ?? (!canAffordBuy ? `Necesitas ${coinsLabel(price)} (tienes ${myBalance})` : undefined)}
           >
             <span style={{ fontSize: '1.5rem' }}>🛒</span>
             <span style={{ fontWeight: 700, fontSize: '0.9rem' }}>Comprar</span>
-            <span style={{ color: 'var(--text-3)', fontSize: '0.75rem', textAlign: 'center', lineHeight: 1.3 }}>
-              Añade este Pokémon por 💰 {price}
+            <span style={{ color: teamFull ? 'var(--danger)' : 'var(--text-3)', fontSize: '0.75rem', textAlign: 'center', lineHeight: 1.3 }}>
+              {teamFull ?? `Añade este Pokémon por 💰 ${price}`}
             </span>
           </button>
         </div>
