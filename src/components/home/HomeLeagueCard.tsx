@@ -6,6 +6,7 @@ import { seasonSummary } from '../../utils/home';
 import { myResultText } from '../../utils/schedule';
 import { formatDay } from '../../utils/dates';
 import LeaguePhaseBadge from '../LeaguePhaseBadge';
+import LeagueFormatBadge from '../LeagueFormatBadge';
 import MarketStatus from '../teams/MarketStatus';
 import UserAvatar from '../avatar/UserAvatar';
 
@@ -33,6 +34,7 @@ export default function HomeLeagueCard({ league, username, schedule, draft }: Ho
         <div className="home-league-head">
           <h3 className="home-league-name">{league.name}</h3>
           <LeaguePhaseBadge draftStatus={league.draftStatus} />
+          <LeagueFormatBadge format={league.format} />
         </div>
         {draft?.currentTurn && (
           <p className={`home-league-line${myTurn ? ' home-my-turn' : ''}`}>
@@ -48,6 +50,7 @@ export default function HomeLeagueCard({ league, username, schedule, draft }: Ho
     <Link className="home-league home-league-compact" to={base}>
       <h3 className="home-league-name">{league.name}</h3>
       <LeaguePhaseBadge draftStatus={league.draftStatus} />
+      <LeagueFormatBadge format={league.format} />
       <span className="home-league-cta">Continuar →</span>
     </Link>
   );
@@ -66,6 +69,7 @@ function SeasonCard({ league, username, schedule, base }: {
           <Link className="row-link" to={base}>{league.name}</Link>
         </h3>
         <LeaguePhaseBadge draftStatus={league.draftStatus} />
+        <LeagueFormatBadge format={league.format} />
       </div>
 
       {schedule === undefined && <div className="skeleton home-league-skeleton" aria-hidden="true" />}

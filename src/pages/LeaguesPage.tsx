@@ -9,6 +9,8 @@ import { extractErrorMessage } from '../utils/errorMessage';
 import { SkeletonGrid } from '../components/SkeletonGrid';
 import PageHeader from '../components/PageHeader';
 import LeaguePhaseBadge from '../components/LeaguePhaseBadge';
+import LeagueFormatBadge from '../components/LeagueFormatBadge';
+import type { LeagueFormat } from '../api/leagues';
 
 export default function LeaguesPage() {
   const queryClient = useQueryClient();
@@ -21,7 +23,8 @@ export default function LeaguesPage() {
   });
 
   const { mutate: create } = useMutation({
-    mutationFn: (name: string) => createLeague(name),
+    mutationFn: ({ name, format, expressWeekend }: { name: string; format: LeagueFormat; expressWeekend?: string }) =>
+      createLeague(name, format, expressWeekend),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['my-leagues'] });
       setShowModal(false);
@@ -53,6 +56,7 @@ export default function LeaguesPage() {
                 <h3>{league.name}</h3>
                 <div className="league-card-meta">
                   <LeaguePhaseBadge draftStatus={league.draftStatus} />
+                  <LeagueFormatBadge format={league.format} />
                   <p style={{ margin: 0 }}>
                     {league.memberCount} {league.memberCount === 1 ? 'jugador' : 'jugadores'}
                   </p>
@@ -74,7 +78,7 @@ export default function LeaguesPage() {
 
       {showModal && (
         <CreateLeagueModal
-          onConfirm={(name) => create(name)}
+          onConfirm={(name, format, expressWeekend) => create({ name, format, expressWeekend })}
           onClose={() => setShowModal(false)}
         />
       )}

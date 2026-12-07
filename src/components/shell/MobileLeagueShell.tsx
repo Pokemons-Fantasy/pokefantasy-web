@@ -6,6 +6,7 @@ import type { LeagueShellProps } from '../league/DesktopLeagueShell';
 import { mobileNav } from '../../utils/leagueNav';
 import { useReducedMotion } from '../../hooks/useReducedMotion';
 import LeaguePhaseBadge from '../LeaguePhaseBadge';
+import LeagueFormatBadge from '../LeagueFormatBadge';
 import AppBar from './AppBar';
 import AccountButton from './AccountButton';
 import BottomNav from './BottomNav';
@@ -50,6 +51,7 @@ export default function MobileLeagueShell({ league, draftStatus, phase, loadingD
           >
             <span className={styles.leagueName}>{league.name}</span>
             {!loadingDraft && <LeaguePhaseBadge draftStatus={draftStatus} />}
+            <LeagueFormatBadge format={league.format} />
             <ChevronDown size={18} aria-hidden="true" />
           </button>
         }
