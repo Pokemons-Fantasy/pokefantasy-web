@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import type { MatchDto, ScheduleResponse } from '../api/leagues';
 import type { DraftPick } from '../api/pokemons';
-import { isExpress, lockReason, tournamentPhase, upcomingWeekends, weekendLabel } from './express';
+import { isExpress, jornadaLock, lockReason, tournamentPhase, upcomingWeekends, weekendLabel } from './express';
 
 describe('isExpress', () => {
   it('solo con formato EXPRESS', () => {
@@ -52,6 +52,14 @@ describe('tournamentPhase', () => {
     expect(tournamentPhase('2026-12-12', new Date(2026, 11, 12, 0, 0))).toBe('playing');
     expect(tournamentPhase('2026-12-12', new Date(2026, 11, 13, 23, 59))).toBe('playing');
     expect(tournamentPhase('2026-12-12', new Date(2026, 11, 14, 0, 0))).toBe('finished');
+  });
+});
+
+describe('jornadaLock', () => {
+  it('la jornada del back, o nada', () => {
+    expect(jornadaLock({ lockedThroughJornada: 3 })).toEqual({ kind: 'jornada', jornada: 3 });
+    expect(jornadaLock({ lockedThroughJornada: null })).toBeNull();
+    expect(jornadaLock({})).toBeNull();
   });
 });
 

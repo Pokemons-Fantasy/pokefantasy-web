@@ -61,6 +61,11 @@ export type LockReason =
   | { kind: 'protected'; until: Date }
   | { kind: 'next-match' };
 
+/** Motivo por defecto (liga normal): la jornada hasta la que dura el bloqueo, si el back la manda. */
+export function jornadaLock(pick: Pick<DraftPick, 'lockedThroughJornada'>): LockReason | null {
+  return pick.lockedThroughJornada != null ? { kind: 'jornada', jornada: pick.lockedThroughJornada } : null;
+}
+
 /**
  * Por qué está bloqueado `pick` (que esté bloqueado lo dice el back con `locked`). Como el 409 del back: primero la
  * protección de una alineación revelada de su dueño; después, la jornada (liga normal) o su próximo partido (express).
@@ -82,6 +87,5 @@ export function lockReason(
     if (end > now && (!until || end > until)) until = end;
   }
   if (until) return { kind: 'protected', until };
-  if (pick.lockedThroughJornada != null) return { kind: 'jornada', jornada: pick.lockedThroughJornada };
-  return isExpress(schedule) ? { kind: 'next-match' } : null;
+  return jornadaLock(pick) ?? (isExpress(schedule) ? { kind: 'next-match' } : null);
 }

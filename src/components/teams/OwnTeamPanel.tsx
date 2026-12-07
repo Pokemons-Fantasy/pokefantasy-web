@@ -1,6 +1,7 @@
 import type { DraftPick, Tier } from '../../api/pokemons';
 import type { Team } from '../../utils/teams';
 import OwnTeamGrid from './OwnTeamGrid';
+import type { LockReason } from '../../utils/express';
 import CoinBadge from './CoinBadge';
 import UserAvatar from '../avatar/UserAvatar';
 
@@ -20,11 +21,12 @@ interface OwnTeamPanelProps {
   onRaisePrice: (pick: DraftPick) => void;
   onRelease: (pick: DraftPick) => void;
   onInfo: (pick: DraftPick) => void;
+  lockReasonOf?: (pick: DraftPick) => LockReason | null;
 }
 
 export default function OwnTeamPanel({
   team, maxTeamSize, myCoins, isDraftCompleted, collapsed, onToggleCollapse, copied, onExportShowdown,
-  tierByName, stealWindowOpen, swapWindowClosed, effectiveStealPrice, onRaisePrice, onRelease, onInfo,
+  tierByName, stealWindowOpen, swapWindowClosed, effectiveStealPrice, onRaisePrice, onRelease, onInfo, lockReasonOf,
 }: OwnTeamPanelProps) {
   // Cada minuto: baja el tiempo de bloqueo y se desbloquea sin recargar
   return (
@@ -72,6 +74,7 @@ export default function OwnTeamPanel({
             onRaisePrice={onRaisePrice}
             onRelease={onRelease}
             onInfo={onInfo}
+            lockReasonOf={lockReasonOf}
           />
         </div>
       )}

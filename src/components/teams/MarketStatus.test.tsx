@@ -44,3 +44,18 @@ describe('MarketStatus', () => {
     expect(screen.getByText(/cierran en 3 h/)).toBeInTheDocument();
   });
 });
+
+describe('MarketStatus en express', () => {
+  afterEach(() => { vi.useRealTimers(); });
+
+  it('un solo chip "Mercado" con el cierre del domingo', () => {
+    vi.useFakeTimers({ now: new Date(2026, 11, 12, 12, 0) });
+    render(<MarketStatus schedule={{ ...SCHEDULE, format: 'EXPRESS', expressWeekend: '2026-12-12' }} />);
+
+    const chip = screen.getByText('Mercado').closest('.market-chip');
+    expect(chip).toHaveClass('open');
+    expect(chip).toHaveTextContent('abierto · cierra dom 23:59');
+    expect(screen.queryByText('Robos')).not.toBeInTheDocument();
+    expect(screen.queryByText('Intercambios y banquillo')).not.toBeInTheDocument();
+  });
+});

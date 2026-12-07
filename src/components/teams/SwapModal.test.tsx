@@ -89,3 +89,14 @@ describe('SwapModal', () => {
     expect(onClose).not.toHaveBeenCalled();
   });
 });
+
+describe('SwapModal: motivo del bloqueo', () => {
+  it('usa lockReasonOf para el candado del que no se puede entregar', () => {
+    render(
+      <SwapModal benchEntry={lapras} myPicks={[pick('onix', true)]} myBalance={0} tierByName={tiers}
+        leagueSettings={settings} swapping={false} onConfirm={vi.fn()} onClose={vi.fn()}
+        lockReasonOf={() => ({ kind: 'next-match' })} />,
+    );
+    expect(screen.getByTitle('Bloqueado hasta que su dueño juegue su próximo partido')).toBeInTheDocument();
+  });
+});

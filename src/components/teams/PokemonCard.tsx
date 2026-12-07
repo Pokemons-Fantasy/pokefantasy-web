@@ -2,12 +2,15 @@ import type { DraftPick, Tier } from '../../api/pokemons';
 import TierBadge from '../TierBadge';
 import { spriteUrl } from '../../utils/sprites';
 import LockChip from './LockChip';
+import { jornadaLock, type LockReason } from '../../utils/express';
 
 interface PokemonCardProps {
   pick: DraftPick;
   tier: Tier | null | undefined;
   isMine: boolean;
   locked: boolean;
+  /** Por qué está bloqueado (ver `lockReason` de utils/express); sin él, la jornada de `pick`. */
+  lockReason?: LockReason | null;
   isDraftCompleted: boolean;
   stealWindowOpen: boolean;
   /** Rival: con el mercado cerrado un trade se puede proponer, pero solo se acepta cuando abra. */
@@ -24,16 +27,17 @@ interface PokemonCardProps {
 }
 
 export default function PokemonCard({
-  pick, tier, isMine, locked, isDraftCompleted, stealWindowOpen, swapWindowOpen, stealPrice, canAffordSteal,
+  pick, tier, isMine, locked, lockReason, isDraftCompleted, stealWindowOpen, swapWindowOpen, stealPrice, canAffordSteal,
   onInfo, onCardClick, onRaisePrice, onRelease,
 }: PokemonCardProps) {
+  const reason = lockReason !== undefined ? lockReason : jornadaLock(pick);
   if (isMine) {
     return (
       <div className="pokemon-card" style={{ cursor: 'default', position: 'relative' }}>
         <img src={spriteUrl(pick.pokemonId)} alt={pick.pokemonName} className="pokemon-sprite" loading="lazy" />
         <span className="pokemon-name">{pick.pokemonName}</span>
         <TierBadge tier={tier} />
-        {locked && <LockChip jornada={pick.lockedThroughJornada} />}
+        {locked && <LockChip reason={reason} />}
         {/* La cláusula se puede subir en cualquier momento tras el draft: solo robar depende de la ventana */}
         {isDraftCompleted && (
           <>
@@ -112,7 +116,7 @@ export default function PokemonCard({
       <img src={spriteUrl(pick.pokemonId)} alt={pick.pokemonName} className="pokemon-sprite" loading="lazy" />
       <span className="pokemon-name">{pick.pokemonName}</span>
       <TierBadge tier={tier} />
-      {locked && <LockChip jornada={pick.lockedThroughJornada} />}
+      {locked && <LockChip reason={reason} />}
       {stealWindowOpen && !locked && (
         <>
           <span className="coin-badge" style={{

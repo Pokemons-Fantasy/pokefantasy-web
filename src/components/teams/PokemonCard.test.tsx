@@ -54,3 +54,27 @@ describe('PokemonCard: bloqueo hasta fin de jornada', () => {
     expect(screen.queryByTitle(LOCK_TITLE)).not.toBeInTheDocument();
   });
 });
+
+describe('PokemonCard: motivo del bloqueo', () => {
+  const card = (lockReason: Parameters<typeof PokemonCard>[0]['lockReason']) => render(
+    <PokemonCard pick={pick} tier="A" isMine locked isDraftCompleted stealWindowOpen={false}
+      stealPrice={300} canAffordSteal={false} onInfo={vi.fn()} lockReason={lockReason} />,
+  );
+
+  it('protegido por una alineación revelada: hasta qué hora', () => {
+    card({ kind: 'protected', until: new Date(2026, 11, 12, 14, 30) });
+    const label = 'En una alineación revelada: protegido hasta el resultado o las 14:30';
+    expect(screen.getByTitle(label)).toHaveTextContent('🔒 14:30');
+    expect(screen.getByText(label)).toHaveClass('sr-only');
+  });
+
+  it('express: hasta el próximo partido de su dueño', () => {
+    card({ kind: 'next-match' });
+    expect(screen.getByTitle('Bloqueado hasta que su dueño juegue su próximo partido')).toHaveTextContent('🔒 próx. partido');
+  });
+
+  it('con el motivo de la jornada, igual que sin motivo', () => {
+    card({ kind: 'jornada', jornada: 3 });
+    expect(screen.getByTitle(LOCK_TITLE)).toHaveTextContent('🔒 J3');
+  });
+});

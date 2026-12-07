@@ -4,6 +4,7 @@ import type { Team } from '../../utils/teams';
 import { isPickLocked } from '../../utils/teams';
 import { TIER_ORDER } from '../../utils/tiers';
 import PokemonCard from './PokemonCard';
+import type { LockReason } from '../../utils/express';
 import UserAvatar from '../avatar/UserAvatar';
 
 interface RivalTeamsListProps {
@@ -22,6 +23,8 @@ interface RivalTeamsListProps {
   onInfo: (pick: DraftPick) => void;
   onSteal: (pick: DraftPick, responder: string) => void;
   onProposeTrade: (pick: DraftPick, responder: string) => void;
+  /** Motivo del bloqueo de cada Pokémon; sin él, la jornada. */
+  lockReasonOf?: (pick: DraftPick) => LockReason | null;
 }
 
 function tierCounts(picks: DraftPick[], tierByName: Map<string, Tier | null | undefined>) {
@@ -32,7 +35,7 @@ function tierCounts(picks: DraftPick[], tierByName: Map<string, Tier | null | un
 
 export default function RivalTeamsList({
   teams, filterActive, maxTeamSize, isDraftCompleted, copiedTeam, onExportShowdown,
-  tierByName, stealWindowOpen, swapWindowOpen, effectiveStealPrice, myBalance, onInfo, onSteal, onProposeTrade,
+  tierByName, stealWindowOpen, swapWindowOpen, effectiveStealPrice, myBalance, onInfo, onSteal, onProposeTrade, lockReasonOf,
 }: RivalTeamsListProps) {
   const [expanded, setExpanded] = useState<Set<string>>(new Set());
   const idPrefix = useId();
@@ -118,6 +121,7 @@ export default function RivalTeamsList({
                           tier={tierByName.get(pick.pokemonName)}
                           isMine={false}
                           locked={locked}
+                          lockReason={lockReasonOf?.(pick)}
                           isDraftCompleted={isDraftCompleted}
                           stealWindowOpen={stealWindowOpen}
                           swapWindowOpen={swapWindowOpen}
