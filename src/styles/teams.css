@@ -43,6 +43,8 @@
 .rival-team-chevron.open { transform: rotate(90deg); }
 .rival-team-name { min-width: 0; font-weight: 600; overflow-wrap: anywhere; }
 .rival-team-size { flex-shrink: 0; color: var(--text-3); font-size: 0.85rem; }
+/* Después de .rival-team-size: misma especificidad, gana el color de aviso. */
+.team-size-over { color: var(--danger); font-weight: 600; }
 .rival-team-tiers { display: inline-flex; flex-wrap: wrap; gap: 0.25rem; margin-left: auto; }
 .tier-count {
   padding: 0.05rem 0.4rem;
