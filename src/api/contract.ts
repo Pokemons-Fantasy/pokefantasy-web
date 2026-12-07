@@ -15,6 +15,7 @@ import type { AdminLeague, AdminUser } from './admin';
 import type { AvatarVersionResponse, CurrentUser, LoginResponse } from './auth';
 import type {
   CoinBalanceResponse, JornadaDto, League, LeagueDetail, LeagueMember, LeagueSettings, Lineup, ReplayCandidate,
+  UpdateLeagueFormatPayload,
   MatchDto, PlayerSeasonStats, PlayerStanding, RedeemInviteResponse, ScheduleResponse,
 } from './leagues';
 import type {
@@ -54,6 +55,7 @@ export type Contract = [
   Assert<FieldsMatch<LeagueMember, S['LeagueMemberResponse']>>,
   Assert<FieldsMatch<LeagueSettings, S['LeagueSettingsResponse']>>,
   Assert<FieldsMatch<LeagueSettings, S['UpdateLeagueSettingsRequest']>>,
+  Assert<FieldsMatch<UpdateLeagueFormatPayload, S['UpdateLeagueFormatRequest']>>,
   Assert<FieldsMatch<CoinBalanceResponse, S['CoinBalanceResponse']>>,
   Assert<FieldsMatch<MatchDto, S['MatchResponse']>>,
   Assert<FieldsMatch<JornadaDto, S['JornadaResponse']>>,

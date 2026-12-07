@@ -148,6 +148,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/leagues/{leagueId}/format": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["updateFormat"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/leagues/{leagueId}/draft/pool/tiers": {
         parameters: {
             query?: never;
@@ -1075,6 +1091,11 @@ export interface components {
         SetLeagueMvpRequest: {
             pokemonName?: string;
         };
+        UpdateLeagueFormatRequest: {
+            /** @enum {string} */
+            format?: "STANDARD" | "EXPRESS";
+            expressWeekend?: string;
+        };
         SetDraftPoolTiersRequest: {
             entryIds?: string[];
             /** @enum {string} */
@@ -1132,6 +1153,9 @@ export interface components {
         };
         CreateLeagueRequest: {
             name?: string;
+            /** @enum {string} */
+            format?: "STANDARD" | "EXPRESS";
+            expressWeekend?: string;
         };
         ProposeTradeRequest: {
             responder?: string;
@@ -1228,6 +1252,9 @@ export interface components {
             status?: "SETUP" | "ACTIVE";
             /** @enum {string} */
             draftStatus?: "PENDING" | "IN_PROGRESS" | "COMPLETED" | "CANCELLED";
+            /** @enum {string} */
+            format?: "STANDARD" | "EXPRESS";
+            expressWeekend?: string;
         };
         LeagueMemberResponse: {
             username?: string;
@@ -1353,6 +1380,8 @@ export interface components {
             lineupPending?: boolean;
             replayIds?: string[];
             importWarnings?: string[];
+            protectedUntil?: string;
+            lineupBlockedReason?: string;
         };
         ScheduleResponse: {
             leagueId?: string;
@@ -1360,6 +1389,9 @@ export interface components {
             stealWindowOpen?: boolean;
             swapWindowOpen?: boolean;
             seasonStarted?: boolean;
+            /** @enum {string} */
+            format?: "STANDARD" | "EXPRESS";
+            expressWeekend?: string;
         };
         ReplayCandidateResponse: {
             id?: string;
@@ -1510,6 +1542,9 @@ export interface components {
             status?: "SETUP" | "ACTIVE";
             /** @enum {string} */
             draftStatus?: "PENDING" | "IN_PROGRESS" | "COMPLETED" | "CANCELLED";
+            /** @enum {string} */
+            format?: "STANDARD" | "EXPRESS";
+            expressWeekend?: string;
         };
         AdminUserResponse: {
             username?: string;
@@ -1843,6 +1878,30 @@ export interface operations {
             cookie?: never;
         };
         requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    updateFormat: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                leagueId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateLeagueFormatRequest"];
+            };
+        };
         responses: {
             /** @description OK */
             200: {

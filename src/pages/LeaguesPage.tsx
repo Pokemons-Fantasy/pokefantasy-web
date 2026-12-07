@@ -21,7 +21,7 @@ export default function LeaguesPage() {
   });
 
   const { mutate: create } = useMutation({
-    mutationFn: createLeague,
+    mutationFn: (name: string) => createLeague(name),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['my-leagues'] });
       setShowModal(false);
