@@ -22,6 +22,7 @@ import { useToastStore } from '../../store/toastStore';
 import { extractErrorMessage } from '../../utils/errorMessage';
 import { parseScore } from '../../utils/score';
 import { jornadaStates, nextMatchFor } from '../../utils/schedule';
+import { isExpress } from '../../utils/express';
 
 /**
  * Estado y acciones del Calendario: queries, resultados, modales abiertos y jornadas.
@@ -195,6 +196,8 @@ export function useSchedulePage() {
 
   const jornadas = schedule?.jornadas ?? [];
   const states = jornadaStates(jornadas);
+  // Liga express: torneo de un finde a una vuelta, sin aplazar jornadas
+  const express = isExpress(schedule);
 
   /**
    * Botón "Aplazar desde aquí" de la jornada (escritorio y móvil): solo el admin, si el back la marca como
@@ -202,7 +205,7 @@ export function useSchedulePage() {
    */
   const onShiftFor = (j: JornadaDto) => {
     const played = states[jornadas.indexOf(j)] === 'played';
-    return isAdmin && j.shiftable && !played ? () => setShiftingRound(j.roundNumber) : undefined;
+    return isAdmin && !express && j.shiftable && !played ? () => setShiftingRound(j.roundNumber) : undefined;
   };
   const currentIndex = states.indexOf('current');
   const next = nextMatchFor(jornadas, username);
@@ -211,6 +214,7 @@ export function useSchedulePage() {
   const halfPoint = Math.ceil(jornadas.length / 2);
 
   function jornadaLabel(j: JornadaDto) {
+    if (express) return `Jornada ${j.roundNumber}`;
     const vuelta = j.roundNumber <= halfPoint ? 'Primera vuelta' : 'Segunda vuelta';
     return `Jornada ${j.roundNumber} · ${vuelta}`;
   }
@@ -298,6 +302,7 @@ export function useSchedulePage() {
     next,
     halfPoint,
     jornadaLabel,
+    express,
     toggleJornada,
     currentRef,
     scrolledToCurrent,

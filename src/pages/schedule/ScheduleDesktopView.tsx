@@ -1,6 +1,7 @@
 import { SkeletonTable } from '../../components/SkeletonTable';
 import MarketStatus from '../../components/teams/MarketStatus';
 import JornadaCard from '../../components/schedule/JornadaCard';
+import ExpressBanner from '../../components/schedule/ExpressBanner';
 import { formatDay } from '../../utils/dates';
 import { coinsLabel } from '../../utils/coins';
 import type { SchedulePageModel } from './useSchedulePage';
@@ -8,7 +9,7 @@ import type { SchedulePageModel } from './useSchedulePage';
 /** Calendario en escritorio: mercado, tu próximo partido y todas las jornadas en una columna. */
 export default function ScheduleDesktopView({ model }: { model: SchedulePageModel }) {
   const {
-    username, expanded, openRecord, openEdit, schedule, isLoading, myCoins, isAdmin, setPlayingMatch, spriteByName, openLineup, openImport, onShiftFor, jornadas, states, currentIndex, next, jornadaLabel, toggleJornada, currentRef,
+    username, expanded, openRecord, openEdit, schedule, isLoading, myCoins, isAdmin, setPlayingMatch, spriteByName, openLineup, openImport, onShiftFor, jornadas, states, currentIndex, next, jornadaLabel, express, toggleJornada, currentRef,
   } = model;
 
   return (
@@ -42,6 +43,7 @@ export default function ScheduleDesktopView({ model }: { model: SchedulePageMode
 
       {!isLoading && schedule && jornadas.length > 0 && (
         <div className="schedule animate-in">
+          {express && schedule.expressWeekend && <ExpressBanner saturday={schedule.expressWeekend} />}
           <MarketStatus schedule={schedule} />
 
           {next && (
@@ -61,6 +63,7 @@ export default function ScheduleDesktopView({ model }: { model: SchedulePageMode
               jornada={jornada}
               state={states[i]}
               label={jornadaLabel(jornada)}
+              showCurrentTag={!express}
               username={username}
               isAdmin={!!isAdmin}
               expanded={expanded.has(jornada.roundNumber)}

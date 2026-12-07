@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
@@ -200,5 +200,34 @@ describe('SchedulePage en móvil — aplazar jornadas jugadas', () => {
 
     await tabs();
     expect(within(panel()).queryByRole('button', { name: /Aplazar desde aquí/ })).not.toBeInTheDocument();
+  });
+});
+
+describe('SchedulePage móvil — liga express', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date(2026, 11, 12, 10, 0));
+    useAuthStore.setState({ username: 'ash' });
+    api.getLeagueDetail.mockResolvedValue({ ...LEAGUE, format: 'EXPRESS', expressWeekend: '2026-12-12' });
+    api.getMyCoinBalance.mockResolvedValue({ coins: 100 });
+    api.getSchedule.mockResolvedValue({
+      leagueId: 'league-1', format: 'EXPRESS', expressWeekend: '2026-12-12', stealWindowOpen: true, swapWindowOpen: true,
+      jornadas: [{ roundNumber: 1, matches: [{ ...pending('m1', 'ash', 'misty'), lineupOpen: false,
+        lineupBlockedReason: 'Las alineaciones se revelan desde el sábado a las 00:00.' }] }],
+    });
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it('banner del torneo y motivo de no poder declarar', async () => {
+    renderAt(URL);
+
+    expect(await screen.findByText('Torneo express · sáb 12 y dom 13 dic')).toBeInTheDocument();
+    expect(await screen.findByText('Las alineaciones se revelan desde el sábado a las 00:00.')).toBeInTheDocument();
+    expect(panel()).toHaveTextContent('Jornada 1');
+    expect(panel()).not.toHaveTextContent('vuelta');
   });
 });
