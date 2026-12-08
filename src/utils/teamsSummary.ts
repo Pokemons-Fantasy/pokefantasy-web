@@ -1,6 +1,7 @@
 import type { ScheduleResponse } from '../api/leagues';
 import { seasonSummary } from './home';
-import { windowStatus } from './market';
+import { expressMarketStatus, windowStatus } from './market';
+import { isExpress, tournamentPhase } from './express';
 import type { WindowStatus } from './market';
 import { myResultText } from './schedule';
 
@@ -18,10 +19,13 @@ export interface TeamsSummary {
   last: string | null;
   steal: WindowStatus;
   swap: WindowStatus;
+  /** Liga express: un solo mercado (robos, intercambios y banquillo) que cierra el domingo; sin él, las dos ventanas. */
+  market?: WindowStatus;
 }
 
 export function teamsSummary(schedule: ScheduleResponse | null | undefined, username: string, now: Date): TeamsSummary | null {
   if (!schedule) return null;
+  if (isExpress(schedule)) return expressSummary(schedule, username, now);
   const { current, next, resting, last } = seasonSummary(schedule, username);
   // Misma regla que la home: el partido es "tuyo" si cae en la jornada en juego
   const nextIsCurrent = !!current && !!next && next.roundNumber === current.roundNumber;
@@ -39,5 +43,22 @@ export function teamsSummary(schedule: ScheduleResponse | null | undefined, user
     last: last ? myResultText(last) : null,
     steal: windowStatus('steal', schedule, now),
     swap: windowStatus('swap', schedule, now),
+  };
+}
+
+/** Liga express: sin jornadas en juego; cualquier partido pendiente se puede jugar ya, así que manda el próximo. */
+function expressSummary(schedule: ScheduleResponse, username: string, now: Date): TeamsSummary {
+  const { next, last } = seasonSummary(schedule, username);
+  const finished = !!schedule.expressWeekend && tournamentPhase(schedule.expressWeekend, now) === 'finished';
+  const opponent = !finished && next ? next.opponent : null;
+  return {
+    roundNumber: null,
+    headline: finished ? 'Torneo terminado' : opponent ? `Tu partido: vs ${opponent}` : 'Has jugado todos tus partidos',
+    opponent,
+    nextLine: null,
+    last: last ? myResultText(last) : null,
+    steal: windowStatus('steal', schedule, now),
+    swap: windowStatus('swap', schedule, now),
+    market: expressMarketStatus(schedule, now),
   };
 }

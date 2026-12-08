@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
@@ -600,5 +600,71 @@ describe('SchedulePage — aplazar jornadas', () => {
     await waitFor(() => expect(useToastStore.getState().toasts.map((t) => t.message))
       .toContain('No se puede mover una jornada a una semana ya pasada.'));
     expect(screen.getByRole('dialog', { name: 'Mover jornadas' })).toBeInTheDocument();
+  });
+});
+
+describe('SchedulePage — liga express', () => {
+  const EXPRESS: ScheduleResponse = {
+    leagueId: 'league-1',
+    format: 'EXPRESS',
+    expressWeekend: '2026-12-12',
+    stealWindowOpen: true,
+    swapWindowOpen: true,
+    jornadas: [
+      {
+        roundNumber: 1,
+        shiftable: true,
+        matches: [
+          { id: 'x1', player1: 'ash', player2: 'misty', status: 'PENDING', lineupOpen: false,
+            lineupBlockedReason: 'Ya tienes otra alineación revelada: juega ese partido primero.' },
+          { id: 'x2', player1: 'brock', player2: 'gary', status: 'PENDING', protectedUntil: '2026-12-12T11:00:00',
+            player1LineupSubmitted: true, player2LineupSubmitted: true },
+        ],
+      },
+      { roundNumber: 2, shiftable: true, matches: [{ id: 'x3', player1: 'ash', player2: 'brock', status: 'PENDING' }] },
+    ],
+  };
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date(2026, 11, 12, 10, 0));
+    useAuthStore.setState({ username: 'ash' });
+    api.getLeagueDetail.mockResolvedValue({ ...LEAGUE, format: 'EXPRESS', expressWeekend: '2026-12-12' });
+    api.getSchedule.mockResolvedValue(EXPRESS);
+    api.getMyCoinBalance.mockResolvedValue({ coins: 100 });
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it('banner del torneo, jornadas sin vuelta ni "actual", un solo chip de mercado y sin aplazar', async () => {
+    renderPage();
+
+    expect(await screen.findByText('Torneo express · sáb 12 y dom 13 dic')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Jornada 1' })).toBeInTheDocument();
+    expect(screen.queryByText(/vuelta/)).not.toBeInTheDocument();
+    expect(screen.queryByText('Jornada actual')).not.toBeInTheDocument();
+    const market = screen.getByRole('status', { name: 'Estado del mercado' });
+    expect(market).toHaveTextContent('Mercado');
+    expect(market).not.toHaveTextContent('Robos');
+    expect(screen.queryByText('Aplazar desde aquí')).not.toBeInTheDocument();
+  });
+
+  it('si no se puede declarar, el motivo en vez del botón', async () => {
+    renderPage();
+
+    const mine = await screen.findByTestId('match-x1');
+    expect(mine).toHaveTextContent('Ya tienes otra alineación revelada: juega ese partido primero.');
+    expect(within(mine).queryByRole('button', { name: 'Declarar alineación' })).not.toBeInTheDocument();
+  });
+
+  it('alineaciones reveladas y protegidas: hasta qué hora', async () => {
+    renderPage();
+
+    expect(await screen.findByTestId('match-x2')).toHaveTextContent(
+      'Alineaciones reveladas: sus Pokémon no se pueden mover hasta el resultado o las 11:00.',
+    );
   });
 });

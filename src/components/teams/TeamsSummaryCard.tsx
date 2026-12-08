@@ -35,10 +35,12 @@ export default function TeamsSummaryCard({ summary, coins, pendingTrades, onOpen
 }
 
 function MatchAndMarket({ summary }: { summary: TeamsSummary }) {
-  const windows = [
-    { kind: 'steal', label: 'Robos', status: summary.steal },
-    { kind: 'swap', label: 'Intercambios y banquillo', status: summary.swap },
-  ];
+  const windows = summary.market
+    ? [{ kind: 'market', label: 'Mercado', status: summary.market }]
+    : [
+      { kind: 'steal', label: 'Robos', status: summary.steal },
+      { kind: 'swap', label: 'Intercambios y banquillo', status: summary.swap },
+    ];
 
   return (
     <>

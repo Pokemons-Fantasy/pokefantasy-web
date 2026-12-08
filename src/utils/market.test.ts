@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { windowStatus } from './market';
+import { expressMarketStatus, windowStatus } from './market';
 import type { JornadaDto, ScheduleResponse } from '../api/leagues';
 
 const jornada = (roundNumber: number, done: boolean, extra: Partial<JornadaDto> = {}): JornadaDto => ({
@@ -55,5 +55,27 @@ describe('windowStatus', () => {
   it('cerrada sin fechas en el calendario', () => {
     const s = schedule([jornada(1, false)]);
     expect(windowStatus('steal', s, new Date('2026-06-05T10:00:00')).text).toBe('cerrados · falta la fecha de la jornada 1');
+  });
+});
+
+describe('expressMarketStatus', () => {
+  const express = (open: boolean): ScheduleResponse => ({
+    leagueId: 'l1', format: 'EXPRESS', expressWeekend: '2026-12-12', stealWindowOpen: open, swapWindowOpen: open,
+    jornadas: [jornada(1, false)],
+  });
+
+  it('abierto el sábado: cierra el domingo a las 23:59', () => {
+    expect(expressMarketStatus(express(true), new Date(2026, 11, 12, 12, 0)))
+      .toEqual({ open: true, text: 'abierto · cierra dom 23:59' });
+  });
+
+  it('abierto el domingo: cuenta atrás en horas y en minutos', () => {
+    expect(expressMarketStatus(express(true), new Date(2026, 11, 13, 10, 0)).text).toBe('abierto · cierra en 13 h');
+    expect(expressMarketStatus(express(true), new Date(2026, 11, 13, 23, 30)).text).toBe('abierto · cierra en 29 min');
+  });
+
+  it('cerrado: torneo terminado', () => {
+    expect(expressMarketStatus(express(false), new Date(2026, 11, 14, 10, 0)))
+      .toEqual({ open: false, text: 'cerrado · torneo terminado' });
   });
 });

@@ -4,6 +4,7 @@ import { SkeletonTable } from '../../components/SkeletonTable';
 import ChipTabs from '../../components/shell/ChipTabs';
 import JornadaMatches from '../../components/schedule/JornadaMatches';
 import { ShiftButton } from '../../components/schedule/JornadaCard';
+import ExpressBanner from '../../components/schedule/ExpressBanner';
 import { formatDay } from '../../utils/dates';
 import { mineFirst, resolveJornada } from '../../utils/scheduleView';
 import type { SchedulePageModel } from './useSchedulePage';
@@ -12,7 +13,7 @@ import styles from './ScheduleMobileView.module.css';
 /** Calendario en móvil: tira de jornadas y una jornada cada vez, con tu partido primero. */
 export default function ScheduleMobileView({ model }: { model: SchedulePageModel }) {
   const {
-    isLoading, schedule, jornadas, states, next, jornadaLabel, username, isAdmin,
+    isLoading, schedule, jornadas, states, next, jornadaLabel, express, username, isAdmin,
     openRecord, openEdit, setPlayingMatch, openLineup, openImport, spriteByName, onShiftFor,
   } = model;
   const [params, setParams] = useSearchParams();
@@ -68,13 +69,14 @@ export default function ScheduleMobileView({ model }: { model: SchedulePageModel
 
       {!isLoading && jornada && (
         <>
+          {express && schedule?.expressWeekend && <ExpressBanner saturday={schedule.expressWeekend} />}
           <ChipTabs
             label="Jornadas"
             idPrefix="jornadas"
             options={jornadas.map((j, i) => ({
               value: j.roundNumber,
               label: `J${j.roundNumber}`,
-              ariaLabel: `Jornada ${j.roundNumber}${states[i] === 'played' ? ', jugada' : states[i] === 'current' ? ', actual' : ''}`,
+              ariaLabel: `Jornada ${j.roundNumber}${states[i] === 'played' ? ', jugada' : states[i] === 'current' && !express ? ', actual' : ''}`,
             }))}
             value={jornada.roundNumber}
             onChange={selectJornada}

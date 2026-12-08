@@ -5,6 +5,9 @@ import type { DraftStatus } from './pokemons';
 /** Estado del draft vigente de la liga; null si no tiene draft. Opcional: el backend antiguo no lo envía. */
 export type LeagueDraftStatus = DraftStatus['status'] | null;
 
+/** Normal (temporada semanal) o express (un torneo en un fin de semana). Ausente en el back viejo = normal. */
+export type LeagueFormat = 'STANDARD' | 'EXPRESS';
+
 export interface League {
   id: string;
   name: string;
@@ -13,6 +16,9 @@ export interface League {
   /** Obsoleto: el backend nunca lo pasa a ACTIVE. Usar draftStatus. */
   status: 'SETUP' | 'ACTIVE';
   draftStatus?: LeagueDraftStatus;
+  format?: LeagueFormat;
+  /** Sábado (YYYY-MM-DD) del torneo de una liga express; null en una normal. */
+  expressWeekend?: string | null;
 }
 
 export interface LeagueMember {
@@ -32,11 +38,34 @@ export interface LeagueDetail {
   /** Obsoleto: el backend nunca lo pasa a ACTIVE. Usar draftStatus. */
   status: 'SETUP' | 'ACTIVE';
   draftStatus?: LeagueDraftStatus;
+  format?: LeagueFormat;
+  /** Sábado (YYYY-MM-DD) del torneo de una liga express; null en una normal. */
+  expressWeekend?: string | null;
 }
 
-export const createLeague = async (name: string): Promise<string> => {
-  const { data } = await apiClient.post<string>('/v1/leagues', { name });
+/** Crea la liga; sin formato, normal. `expressWeekend`: sábado del torneo, solo en express. */
+export const createLeague = async (name: string, format?: LeagueFormat, expressWeekend?: string): Promise<string> => {
+  const { data } = await apiClient.post<string>('/v1/leagues', {
+    name,
+    ...(format && { format }),
+    ...(expressWeekend && { expressWeekend }),
+  });
   return data;
+};
+
+export interface UpdateLeagueFormatPayload {
+  format: LeagueFormat;
+  expressWeekend?: string;
+}
+
+/** Admin: cambia el formato (hasta que termine el draft) o mueve el finde del torneo express. */
+export const updateLeagueFormat = async (
+  leagueId: string,
+  format: LeagueFormat,
+  expressWeekend?: string
+): Promise<void> => {
+  const payload: UpdateLeagueFormatPayload = { format, ...(expressWeekend && { expressWeekend }) };
+  await apiClient.put(`/v1/leagues/${leagueId}/format`, payload);
 };
 
 export const addMember = async (leagueId: string, username: string): Promise<void> => {
@@ -142,6 +171,10 @@ export interface MatchDto {
   replayIds?: string[] | null;
   /** Avisos del import (lo que se llevó fuera de la alineación). */
   importWarnings?: string[] | null;
+  /** Liga express: hasta cuándo (instante ISO) protegen las dos alineaciones reveladas a sus Pokémon; null si no. */
+  protectedUntil?: string | null;
+  /** Por qué no puedes declarar ahora aunque el periodo esté abierto (lo decide el backend); null si puedes. */
+  lineupBlockedReason?: string | null;
 }
 
 /** Un replay de Showdown que podría ser una partida del partido (lo evalúa el backend). */
@@ -213,6 +246,9 @@ export interface ScheduleResponse {
   swapWindowOpen: boolean;
   /** La jornada 1 tiene resultados o cerró su mercado: la fecha de inicio ya no se cambia (falta en el back anterior). */
   seasonStarted?: boolean;
+  format?: LeagueFormat;
+  /** Sábado (YYYY-MM-DD) del torneo de una liga express; null en una normal. */
+  expressWeekend?: string | null;
 }
 
 /** Admin: mueve la jornada `fromRound` y las siguientes `weeks` semanas (negativas para adelantar). */

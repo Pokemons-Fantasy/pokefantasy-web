@@ -10,7 +10,7 @@ import type { TeamsPageModel } from './useTeamsPage';
 /** Equipos en escritorio: tu equipo fijo arriba, filtros, rivales y banquillo en una columna. */
 export default function TeamsDesktopView({ model }: { model: TeamsPageModel }) {
   const {
-    username, setRivalModalPick, setModalSetPrice, setReleaseModalPick, ownTeamCollapsed, setOwnTeamCollapsed, filterName, setFilterName, filterTiers, setFilterTiers, setShowTradesModal, setModalProposeTrade, copiedTeam, setDetailEntry, draft, isLoading, bench, tierByName, entryByName, myCoins, leagueSettings, maxTeamSize, schedule, pendingIncomingCount, stealWindowOpen, swapWindowClosed, effectiveStealPrice, exportTeamToShowdown, teams, myTeam, isDraftCompleted, myBalance, filterActive, filteredRivals, handleBenchCardClick, showDetail,
+    username, setRivalModalPick, setModalSetPrice, setReleaseModalPick, ownTeamCollapsed, setOwnTeamCollapsed, filterName, setFilterName, filterTiers, setFilterTiers, setShowTradesModal, setModalProposeTrade, copiedTeam, setDetailEntry, draft, isLoading, bench, tierByName, entryByName, myCoins, leagueSettings, maxTeamSize, schedule, pendingIncomingCount, stealWindowOpen, swapWindowClosed, effectiveStealPrice, lockReasonOf, exportTeamToShowdown, teams, myTeam, isDraftCompleted, myBalance, filterActive, filteredRivals, handleBenchCardClick, showDetail,
   } = model;
 
   return (
@@ -68,6 +68,7 @@ export default function TeamsDesktopView({ model }: { model: TeamsPageModel }) {
               onRaisePrice={(pick) => setModalSetPrice(pick)}
               onRelease={(pick) => setReleaseModalPick(pick)}
               onInfo={showDetail}
+              lockReasonOf={lockReasonOf}
             />
           )}
 
@@ -97,6 +98,7 @@ export default function TeamsDesktopView({ model }: { model: TeamsPageModel }) {
             effectiveStealPrice={effectiveStealPrice}
             myBalance={myBalance}
             onInfo={showDetail}
+            lockReasonOf={lockReasonOf}
             onSteal={(pick, responder) => setRivalModalPick({ pick, responder })}
             onProposeTrade={(pick, responder) => setModalProposeTrade({
               responder,

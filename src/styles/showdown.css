@@ -89,6 +89,7 @@
 .match-lineup-state.sent { color: var(--success); }
 .match-lineup-status { grid-area: st; text-align: center; font-size: 0.8rem; color: var(--text-3); }
 .match-lineup-status:not(:empty) { margin-top: 0.4rem; }
+.match-protected { grid-column: 1 / -1; margin: 0.4rem 0 0; text-align: center; font-size: 0.8rem; color: var(--info); }
 .match-lineup-warnings { margin: 0; padding-left: 1.25rem; font-size: 0.75rem; color: var(--warning, var(--text-3)); text-align: left; }
 .match-replays {
   grid-area: rp;

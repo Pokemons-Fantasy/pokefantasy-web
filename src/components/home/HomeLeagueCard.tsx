@@ -5,7 +5,10 @@ import { leaguePhase } from '../../utils/leaguePhase';
 import { seasonSummary } from '../../utils/home';
 import { myResultText } from '../../utils/schedule';
 import { formatDay } from '../../utils/dates';
+import { isExpress, tournamentPhase, weekendLabel } from '../../utils/express';
+import { useNow } from '../../hooks/useNow';
 import LeaguePhaseBadge from '../LeaguePhaseBadge';
+import LeagueFormatBadge from '../LeagueFormatBadge';
 import MarketStatus from '../teams/MarketStatus';
 import UserAvatar from '../avatar/UserAvatar';
 
@@ -33,6 +36,7 @@ export default function HomeLeagueCard({ league, username, schedule, draft }: Ho
         <div className="home-league-head">
           <h3 className="home-league-name">{league.name}</h3>
           <LeaguePhaseBadge draftStatus={league.draftStatus} />
+          <LeagueFormatBadge format={league.format} />
         </div>
         {draft?.currentTurn && (
           <p className={`home-league-line${myTurn ? ' home-my-turn' : ''}`}>
@@ -48,6 +52,7 @@ export default function HomeLeagueCard({ league, username, schedule, draft }: Ho
     <Link className="home-league home-league-compact" to={base}>
       <h3 className="home-league-name">{league.name}</h3>
       <LeaguePhaseBadge draftStatus={league.draftStatus} />
+      <LeagueFormatBadge format={league.format} />
       <span className="home-league-cta">Continuar →</span>
     </Link>
   );
@@ -58,6 +63,12 @@ function SeasonCard({ league, username, schedule, base }: {
 }) {
   const summary = schedule ? seasonSummary(schedule, username) : null;
   const nextIsCurrent = !!summary?.next && summary.next.roundNumber === summary.current?.roundNumber;
+  const now = useNow();
+  // Liga express: el torneo es un finde; en vez de jornadas, tu próximo rival
+  const express = isExpress(league) || isExpress(schedule);
+  const weekend = express ? league.expressWeekend ?? schedule?.expressWeekend ?? null : null;
+  // El torneo (y su mercado) dura hasta el lunes 00:00 aunque ya no queden partidos; sin finde, cuando no quedan
+  const tournamentOver = weekend ? tournamentPhase(weekend, now) === 'finished' : !summary?.current;
 
   return (
     <article className="home-league home-league-season">
@@ -66,12 +77,28 @@ function SeasonCard({ league, username, schedule, base }: {
           <Link className="row-link" to={base}>{league.name}</Link>
         </h3>
         <LeaguePhaseBadge draftStatus={league.draftStatus} />
+        <LeagueFormatBadge format={league.format} />
       </div>
 
       {schedule === undefined && <div className="skeleton home-league-skeleton" aria-hidden="true" />}
       {schedule === null && <p className="home-league-line">Todavía no hay calendario.</p>}
 
-      {summary && (
+      {summary && express && (
+        <>
+          <p className="home-league-round">
+            {tournamentOver ? 'Torneo terminado' : `Torneo${weekend ? ` · ${weekendLabel(weekend)}` : ''}`}
+          </p>
+          {!tournamentOver && (
+            <p className="home-league-line">
+              {summary.next ? `Próximo: ${summary.next.opponent}` : 'Has jugado todos tus partidos'}
+            </p>
+          )}
+          {summary.last && <p className="home-league-last">Último: {myResultText(summary.last)}</p>}
+          {!tournamentOver && schedule && <MarketStatus schedule={schedule} />}
+        </>
+      )}
+
+      {summary && !express && (
         <>
           <p className="home-league-round">
             {summary.current
