@@ -3,6 +3,7 @@ import type { Team } from '../../utils/teams';
 import OwnTeamGrid from './OwnTeamGrid';
 import type { LockReason } from '../../utils/express';
 import CoinBadge from './CoinBadge';
+import TeamSize from './TeamSize';
 import UserAvatar from '../avatar/UserAvatar';
 
 interface OwnTeamPanelProps {
@@ -36,7 +37,7 @@ export default function OwnTeamPanel({
           <UserAvatar username={team.username} />
           <span style={{ fontWeight: 600, fontSize: '1rem' }}>Tu equipo</span>
           <span style={{ color: 'var(--text-3)', fontSize: '0.85rem' }}>
-            {team.picks.length}/{maxTeamSize}
+            <TeamSize size={team.picks.length} max={maxTeamSize} />
           </span>
           <span className="badge badge-green">Tú</span>
           {myCoins !== undefined && <CoinBadge coins={myCoins} />}

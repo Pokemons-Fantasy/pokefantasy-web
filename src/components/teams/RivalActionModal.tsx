@@ -11,17 +11,20 @@ interface RivalActionModalProps {
   stealPrice: number;
   myBalance: number;
   tierByName: Map<string, Tier | null | undefined>;
+  /** Motivo por el que tu equipo no admite más Pokémon (`teamFullText`); sin él, se puede robar si llega el saldo. */
+  teamFull?: string | null;
   onChooseSteal: () => void;
   onChooseTrade: () => void;
   onClose: () => void;
 }
 
 export default function RivalActionModal({
-  pick, responder, stealPrice, myBalance, tierByName, onChooseSteal, onChooseTrade, onClose,
+  pick, responder, stealPrice, myBalance, tierByName, teamFull = null, onChooseSteal, onChooseTrade, onClose,
 }: RivalActionModalProps) {
   const titleId = useId();
   const tier = tierByName.get(pick.pokemonName);
   const canAffordSteal = myBalance >= stealPrice;
+  const canSteal = canAffordSteal && !teamFull;
 
   return (
     <Modal labelledBy={titleId} onClose={onClose} style={{ maxWidth: 480 }}>
@@ -77,16 +80,16 @@ export default function RivalActionModal({
             display: 'flex', flexDirection: 'column', alignItems: 'center',
             gap: '0.4rem', padding: '1rem', borderRadius: 10,
             border: '2px solid var(--border)', height: 'auto',
-            opacity: canAffordSteal ? 1 : 0.5,
+            opacity: canSteal ? 1 : 0.5,
           }}
-          onClick={() => canAffordSteal && onChooseSteal()}
-          disabled={!canAffordSteal}
-          title={!canAffordSteal ? `Necesitas ${coinsLabel(stealPrice)} (tienes ${myBalance})` : undefined}
+          onClick={() => canSteal && onChooseSteal()}
+          disabled={!canSteal}
+          title={teamFull ?? (!canAffordSteal ? `Necesitas ${coinsLabel(stealPrice)} (tienes ${myBalance})` : undefined)}
         >
           <span style={{ fontSize: '1.5rem' }}>🗡️</span>
           <span style={{ fontWeight: 700, fontSize: '0.9rem' }}>Robar</span>
-          <span style={{ color: 'var(--text-3)', fontSize: '0.75rem', textAlign: 'center', lineHeight: 1.3 }}>
-            💰 {stealPrice} · {canAffordSteal ? 'puedes permitírtelo' : `te faltan ${stealPrice - myBalance}`}
+          <span style={{ color: teamFull ? 'var(--danger)' : 'var(--text-3)', fontSize: '0.75rem', textAlign: 'center', lineHeight: 1.3 }}>
+            {teamFull ?? `💰 ${stealPrice} · ${canAffordSteal ? 'puedes permitírtelo' : `te faltan ${stealPrice - myBalance}`}`}
           </span>
         </button>
 

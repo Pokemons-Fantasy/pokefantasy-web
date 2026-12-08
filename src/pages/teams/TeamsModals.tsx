@@ -8,6 +8,7 @@ import StealModal from '../../components/teams/StealModal';
 import SetPriceModal from '../../components/teams/SetPriceModal';
 import ReleaseModal from '../../components/teams/ReleaseModal';
 import { releaseReward } from '../../utils/tiers';
+import { teamFullFor } from '../../utils/teams';
 import type { TeamsPageModel } from './useTeamsPage';
 
 /** Modales de Equipos (robar, intercambiar, banquillo, precio, liberar, intercambios, ficha). Igual en escritorio y móvil. */
@@ -15,6 +16,7 @@ export default function TeamsModals({ model }: { model: TeamsPageModel }) {
   const {
     leagueId, username, modalBench, setModalBench, benchGoingToSwap, setBenchGoingToSwap, rivalModalPick, setRivalModalPick, rivalGoingToSteal, setRivalGoingToSteal, modalSetPrice, setModalSetPrice, releaseModalPick, setReleaseModalPick, showTradesModal, setShowTradesModal, modalProposeTrade, setModalProposeTrade, detailEntry, setDetailEntry, tierByName, leagueSettings, swapWindowClosed, effectiveStealPrice, lockReasonOf, doSwap, swapping, doSteal, stealing, doSetPrice, settingPrice, doBuy, buying, doRelease, releasing, myTeam, myBalance,
   } = model;
+  const teamFull = teamFullFor(myTeam?.picks.length ?? 0, leagueSettings);
 
   return (
     <>
@@ -26,6 +28,7 @@ export default function TeamsModals({ model }: { model: TeamsPageModel }) {
         myBalance={myBalance}
         tierByName={tierByName}
         buying={buying}
+        teamFull={teamFull}
         onChooseSwap={() => setBenchGoingToSwap(true)}
         onBuyConfirm={() => doBuy(modalBench.pokemonName)}
         onClose={() => { setModalBench(null); setBenchGoingToSwap(false); }}
@@ -56,6 +59,7 @@ export default function TeamsModals({ model }: { model: TeamsPageModel }) {
         stealPrice={effectiveStealPrice(rivalModalPick.pick)}
         myBalance={myBalance}
         tierByName={tierByName}
+        teamFull={teamFull}
         onChooseSteal={() => setRivalGoingToSteal(true)}
         onChooseTrade={() => {
           setModalProposeTrade({
@@ -76,6 +80,7 @@ export default function TeamsModals({ model }: { model: TeamsPageModel }) {
         myBalance={myBalance}
         tierByName={tierByName}
         stealing={stealing}
+        teamFull={teamFull}
         onConfirm={() => doSteal(rivalModalPick.pick.pokemonName)}
         onClose={() => { setRivalModalPick(null); setRivalGoingToSteal(false); }}
         onBack={() => setRivalGoingToSteal(false)}

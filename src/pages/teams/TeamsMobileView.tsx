@@ -9,6 +9,7 @@ import OwnTeamGrid from '../../components/teams/OwnTeamGrid';
 import TeamFilterBar from '../../components/teams/TeamFilterBar';
 import RivalTeamsList from '../../components/teams/RivalTeamsList';
 import BenchSection from '../../components/teams/BenchSection';
+import TeamSize from '../../components/teams/TeamSize';
 import TeamsDesktopView from './TeamsDesktopView';
 import type { TeamsPageModel } from './useTeamsPage';
 import styles from './TeamsMobileView.module.css';
@@ -55,7 +56,7 @@ export default function TeamsMobileView({ model }: { model: TeamsPageModel }) {
         {view === 'equipo' && model.myTeam && (
           <>
             <div className={styles.teamHeader}>
-              <span>{model.myTeam.picks.length}/{model.maxTeamSize} Pokémon</span>
+              <TeamSize size={model.myTeam.picks.length} max={model.maxTeamSize} suffix=" Pokémon" />
               {model.myTeam.picks.length > 0 && (
                 <button
                   type="button"
