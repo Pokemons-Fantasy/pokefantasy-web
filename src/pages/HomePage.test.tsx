@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, within } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { MemoryRouter } from 'react-router-dom';
@@ -111,5 +111,66 @@ describe('HomePage', () => {
 
     expect(await screen.findByRole('link', { name: 'Ver todas (5) →' })).toHaveAttribute('href', '/leagues');
     expect(screen.getAllByRole('heading', { level: 3 })).toHaveLength(4);
+  });
+});
+
+describe('HomePage — liga express', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date(2026, 11, 12, 10, 0));
+    useAuthStore.setState({ username: 'ash' });
+    vi.mocked(tradesApi.getMyPendingTrades).mockResolvedValue([]);
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  const express = (...rounds: MatchDto[][]): ScheduleResponse =>
+    ({ ...schedule(...rounds), format: 'EXPRESS', expressWeekend: '2026-12-12' });
+
+  it('en juego: el finde del torneo y tu próximo rival', async () => {
+    getMyLeagues.mockResolvedValue([{ ...league('copa', 'COMPLETED'), format: 'EXPRESS', expressWeekend: '2026-12-12' }]);
+    getSchedule.mockResolvedValue(express([played('ash', 'may', 'ash')], [pending('brock', 'misty')], [pending('ash', 'brock')]));
+    renderHome();
+
+    const copa = await cardOf('Liga copa');
+    expect(await within(copa).findByText('Torneo · sáb 12 y dom 13 dic')).toBeInTheDocument();
+    expect(within(copa).getByText('Próximo: brock')).toBeInTheDocument();
+    expect(within(copa).queryByText(/Descansas|jornada/)).not.toBeInTheDocument();
+    expect(within(copa).getByText('Express')).toBeInTheDocument();
+  });
+
+  it('con todos los partidos jugados el sábado, el torneo sigue hasta el lunes (y el mercado también)', async () => {
+    getMyLeagues.mockResolvedValue([{ ...league('copa', 'COMPLETED'), format: 'EXPRESS', expressWeekend: '2026-12-12' }]);
+    getSchedule.mockResolvedValue(express([played('ash', 'may', 'ash')]));
+    renderHome();
+
+    const copa = await cardOf('Liga copa');
+    expect(await within(copa).findByText('Torneo · sáb 12 y dom 13 dic')).toBeInTheDocument();
+    expect(within(copa).getByText('Has jugado todos tus partidos')).toBeInTheDocument();
+    expect(within(copa).getByRole('status', { name: 'Estado del mercado' })).toHaveTextContent('Mercado');
+    expect(within(copa).queryByText('Torneo terminado')).not.toBeInTheDocument();
+  });
+
+  it('desde el lunes, torneo terminado', async () => {
+    vi.setSystemTime(new Date(2026, 11, 14, 9, 0));
+    getMyLeagues.mockResolvedValue([{ ...league('copa', 'COMPLETED'), format: 'EXPRESS', expressWeekend: '2026-12-12' }]);
+    getSchedule.mockResolvedValue({ ...express([played('ash', 'may', 'ash')]), stealWindowOpen: false });
+    renderHome();
+
+    const copa = await cardOf('Liga copa');
+    expect(await within(copa).findByText('Torneo terminado')).toBeInTheDocument();
+    expect(within(copa).queryByRole('status', { name: 'Estado del mercado' })).not.toBeInTheDocument();
+  });
+
+  it('con todos tus partidos jugados lo dice', async () => {
+    getMyLeagues.mockResolvedValue([{ ...league('copa', 'COMPLETED'), format: 'EXPRESS', expressWeekend: '2026-12-12' }]);
+    getSchedule.mockResolvedValue(express([played('ash', 'may', 'ash')], [pending('brock', 'misty')]));
+    renderHome();
+
+    const copa = await cardOf('Liga copa');
+    expect(await within(copa).findByText('Has jugado todos tus partidos')).toBeInTheDocument();
   });
 });

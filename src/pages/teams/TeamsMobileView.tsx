@@ -76,6 +76,7 @@ export default function TeamsMobileView({ model }: { model: TeamsPageModel }) {
               onRaisePrice={model.setModalSetPrice}
               onRelease={model.setReleaseModalPick}
               onInfo={model.showDetail}
+              lockReasonOf={model.lockReasonOf}
             />
           </>
         )}
@@ -105,6 +106,7 @@ export default function TeamsMobileView({ model }: { model: TeamsPageModel }) {
               effectiveStealPrice={model.effectiveStealPrice}
               myBalance={model.myBalance}
               onInfo={model.showDetail}
+              lockReasonOf={model.lockReasonOf}
               onSteal={(pick, responder) => model.setRivalModalPick({ pick, responder })}
               onProposeTrade={(pick, responder) => model.setModalProposeTrade({
                 responder,

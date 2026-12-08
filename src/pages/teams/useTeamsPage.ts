@@ -16,6 +16,8 @@ import { showdownTeamText } from '../../utils/showdown';
 import { useToastStore } from '../../store/toastStore';
 import { extractErrorMessage } from '../../utils/errorMessage';
 import { coinsLabel } from '../../utils/coins';
+import { lockReason, type LockReason } from '../../utils/express';
+import { useNow } from '../../hooks/useNow';
 
 /**
  * Estado y acciones de la página de Equipos: queries, mutaciones, modales abiertos y filtros.
@@ -118,6 +120,10 @@ export function useTeamsPage() {
   // El estado de las ventanas lo decide el backend (única fuente de verdad).
   const stealWindowOpen = schedule?.stealWindowOpen ?? false;
   const swapWindowClosed = !(schedule?.swapWindowOpen ?? false);
+
+  // Por qué está bloqueado cada Pokémon (que lo esté lo dice el back); cada minuto, por la hora de protección.
+  const now = useNow();
+  const lockReasonOf = (pick: DraftPick): LockReason | null => lockReason(pick, schedule, now);
 
   // ── Steal helpers ───────────────────────────────────────────────────────────
 
@@ -282,6 +288,7 @@ export function useTeamsPage() {
     stealWindowOpen,
     swapWindowClosed,
     effectiveStealPrice,
+    lockReasonOf,
     exportTeamToShowdown,
     doSwap,
     swapping,

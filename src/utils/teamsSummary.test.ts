@@ -60,3 +60,34 @@ describe('teamsSummary', () => {
     expect(s.swap.open).toBe(false);
   });
 });
+
+describe('teamsSummary en express', () => {
+  const express = (...rounds: MatchDto[][]): ScheduleResponse =>
+    ({ ...schedule(...rounds), format: 'EXPRESS', expressWeekend: '2026-12-12', stealWindowOpen: true, swapWindowOpen: true });
+  const SAT = new Date(2026, 11, 12, 12, 0);
+
+  it('sin jornadas: tu próximo partido, sea de la jornada que sea, y un solo mercado', () => {
+    const s = teamsSummary(express([pending('brock', 'misty')], [pending('ash', 'misty')]), 'ash', SAT)!;
+    expect(s.roundNumber).toBeNull();
+    expect(s.headline).toBe('Tu partido: vs misty');
+    expect(s.opponent).toBe('misty');
+    expect(s.nextLine).toBeNull();
+    expect(s.market).toEqual({ open: true, text: 'abierto · cierra dom 23:59' });
+  });
+
+  it('con todos tus partidos jugados', () => {
+    const s = teamsSummary(express([played('ash', 'may', 'ash'), pending('brock', 'misty')]), 'ash', SAT)!;
+    expect(s.headline).toBe('Has jugado todos tus partidos');
+    expect(s.opponent).toBeNull();
+  });
+
+  it('desde el lunes, torneo terminado', () => {
+    const s = teamsSummary({ ...express([played('ash', 'may', 'ash')]), stealWindowOpen: false }, 'ash', new Date(2026, 11, 14, 9, 0))!;
+    expect(s.headline).toBe('Torneo terminado');
+    expect(s.market).toEqual({ open: false, text: 'cerrado · torneo terminado' });
+  });
+
+  it('en una liga normal no hay mercado único', () => {
+    expect(teamsSummary(schedule([pending('ash', 'may')]), 'ash', NOW)!.market).toBeUndefined();
+  });
+});

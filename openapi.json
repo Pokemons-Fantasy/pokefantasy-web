@@ -434,6 +434,39 @@
                 }
             }
         },
+        "/v1/leagues/{leagueId}/format": {
+            "put": {
+                "tags": [
+                    "league-controller"
+                ],
+                "operationId": "updateFormat",
+                "parameters": [
+                    {
+                        "name": "leagueId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/UpdateLeagueFormatRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "OK"
+                    }
+                }
+            }
+        },
         "/v1/leagues/{leagueId}/draft/pool/tiers": {
             "put": {
                 "tags": [
@@ -2373,6 +2406,21 @@
                     }
                 }
             },
+            "UpdateLeagueFormatRequest": {
+                "type": "object",
+                "properties": {
+                    "format": {
+                        "type": "string",
+                        "enum": [
+                            "STANDARD",
+                            "EXPRESS"
+                        ]
+                    },
+                    "expressWeekend": {
+                        "type": "string"
+                    }
+                }
+            },
             "SetDraftPoolTiersRequest": {
                 "type": "object",
                 "properties": {
@@ -2550,6 +2598,16 @@
                 "type": "object",
                 "properties": {
                     "name": {
+                        "type": "string"
+                    },
+                    "format": {
+                        "type": "string",
+                        "enum": [
+                            "STANDARD",
+                            "EXPRESS"
+                        ]
+                    },
+                    "expressWeekend": {
                         "type": "string"
                     }
                 }
@@ -2818,6 +2876,16 @@
                             "COMPLETED",
                             "CANCELLED"
                         ]
+                    },
+                    "format": {
+                        "type": "string",
+                        "enum": [
+                            "STANDARD",
+                            "EXPRESS"
+                        ]
+                    },
+                    "expressWeekend": {
+                        "type": "string"
                     }
                 }
             },
@@ -3141,6 +3209,12 @@
                         "items": {
                             "type": "string"
                         }
+                    },
+                    "protectedUntil": {
+                        "type": "string"
+                    },
+                    "lineupBlockedReason": {
+                        "type": "string"
                     }
                 }
             },
@@ -3164,6 +3238,16 @@
                     },
                     "seasonStarted": {
                         "type": "boolean"
+                    },
+                    "format": {
+                        "type": "string",
+                        "enum": [
+                            "STANDARD",
+                            "EXPRESS"
+                        ]
+                    },
+                    "expressWeekend": {
+                        "type": "string"
                     }
                 }
             },
@@ -3602,6 +3686,16 @@
                             "COMPLETED",
                             "CANCELLED"
                         ]
+                    },
+                    "format": {
+                        "type": "string",
+                        "enum": [
+                            "STANDARD",
+                            "EXPRESS"
+                        ]
+                    },
+                    "expressWeekend": {
+                        "type": "string"
                     }
                 }
             },

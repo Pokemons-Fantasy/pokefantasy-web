@@ -13,7 +13,7 @@ import type { TeamsPageModel } from './useTeamsPage';
 /** Modales de Equipos (robar, intercambiar, banquillo, precio, liberar, intercambios, ficha). Igual en escritorio y móvil. */
 export default function TeamsModals({ model }: { model: TeamsPageModel }) {
   const {
-    leagueId, username, modalBench, setModalBench, benchGoingToSwap, setBenchGoingToSwap, rivalModalPick, setRivalModalPick, rivalGoingToSteal, setRivalGoingToSteal, modalSetPrice, setModalSetPrice, releaseModalPick, setReleaseModalPick, showTradesModal, setShowTradesModal, modalProposeTrade, setModalProposeTrade, detailEntry, setDetailEntry, tierByName, leagueSettings, swapWindowClosed, effectiveStealPrice, doSwap, swapping, doSteal, stealing, doSetPrice, settingPrice, doBuy, buying, doRelease, releasing, myTeam, myBalance,
+    leagueId, username, modalBench, setModalBench, benchGoingToSwap, setBenchGoingToSwap, rivalModalPick, setRivalModalPick, rivalGoingToSteal, setRivalGoingToSteal, modalSetPrice, setModalSetPrice, releaseModalPick, setReleaseModalPick, showTradesModal, setShowTradesModal, modalProposeTrade, setModalProposeTrade, detailEntry, setDetailEntry, tierByName, leagueSettings, swapWindowClosed, effectiveStealPrice, lockReasonOf, doSwap, swapping, doSteal, stealing, doSetPrice, settingPrice, doBuy, buying, doRelease, releasing, myTeam, myBalance,
   } = model;
 
   return (
@@ -44,6 +44,7 @@ export default function TeamsModals({ model }: { model: TeamsPageModel }) {
         onConfirm={(give) => doSwap({ give, take: modalBench.pokemonName })}
         onClose={() => { setModalBench(null); setBenchGoingToSwap(false); }}
         onBack={() => setBenchGoingToSwap(false)}
+        lockReasonOf={lockReasonOf}
       />
     )}
 

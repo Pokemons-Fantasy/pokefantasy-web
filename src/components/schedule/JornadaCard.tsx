@@ -11,6 +11,8 @@ interface JornadaCardProps {
   label: string;
   username: string | null;
   isAdmin: boolean;
+  /** Etiqueta "Jornada actual" en la que está en juego (no en express, donde las jornadas no llevan orden). */
+  showCurrentTag?: boolean;
   /** Solo para las jugadas, que van plegadas. */
   expanded: boolean;
   onToggle: () => void;
@@ -49,7 +51,7 @@ export function ShiftButton({ roundNumber, onClick, className = 'jornada-shift' 
  * las próximas se muestran desplegadas.
  */
 export default function JornadaCard({
-  jornada, state, label, username, isAdmin, expanded, onToggle, onRecord, onEdit, onPlay, onLineup, onImport, onShift,
+  jornada, state, label, username, isAdmin, showCurrentTag = true, expanded, onToggle, onRecord, onEdit, onPlay, onLineup, onImport, onShift,
   spriteByName, ref,
 }: JornadaCardProps) {
   const n = jornada.roundNumber;
@@ -104,7 +106,7 @@ export default function JornadaCard({
     <section ref={ref} className={`jornada-card ${state}`} aria-labelledby={titleId}>
       <div className="jornada-header">
         <h2 id={titleId} className="jornada-heading jornada-title">{label}</h2>
-        {state === 'current' && <span className="jornada-current-tag">Jornada actual</span>}
+        {state === 'current' && showCurrentTag && <span className="jornada-current-tag">Jornada actual</span>}
         {date}
         {onShift && <ShiftButton roundNumber={n} onClick={onShift} />}
       </div>

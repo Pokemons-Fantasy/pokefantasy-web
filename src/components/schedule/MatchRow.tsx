@@ -1,7 +1,8 @@
 import type { MatchDto } from '../../api/leagues';
 import { scoreLabel } from '../../utils/score';
 import { lineupState } from '../../utils/lineup';
-import { formatDay } from '../../utils/dates';
+import { formatDay, formatTime } from '../../utils/dates';
+import { useNow } from '../../hooks/useNow';
 import UserAvatar from '../avatar/UserAvatar';
 import MatchLineups from './MatchLineups';
 import { replayUrl } from '../../utils/replays';
@@ -36,6 +37,10 @@ export default function MatchRow({
   const lineup = lineupState(match, username);
   // El backend decide (hora de Madrid, solo la jornada activa); aquí solo se pinta la fecha.
   const opensLater = !!match.lineupPending && !!lineupOpensAt;
+  // Liga express: tras revelarse, los Pokémon de las dos alineaciones quedan protegidos hasta el resultado o esa hora
+  const now = useNow();
+  const protectedUntil = !completed && match.protectedUntil ? new Date(match.protectedUntil) : null;
+  const isProtected = !!protectedUntil && protectedUntil > now;
 
   function playerClass(player: string, side: 'left' | 'right') {
     const result = !completed ? '' : match.winnerUsername === player ? ' winner' : ' loser';
@@ -53,7 +58,9 @@ export default function MatchRow({
   }
 
   let status: string | null = null;
-  if (mine && !completed && lineup === 'waiting-rival') status = `Esperando la alineación de ${rival}`;
+  // Por qué no se puede declarar ahora (lo dice el back; en express, p. ej. antes del sábado)
+  if (mine && !completed && !match.lineupOpen && match.lineupBlockedReason) status = match.lineupBlockedReason;
+  else if (mine && !completed && lineup === 'waiting-rival') status = `Esperando la alineación de ${rival}`;
   else if (mine && !completed && lineup === 'waiting-me') status = `${rival} ya ha enviado su alineación`;
   else if (opensLater) status = `Podrás declarar tu alineación desde ${formatDayTime(lineupOpensAt!)}`;
 
@@ -96,6 +103,11 @@ export default function MatchRow({
         </div>
       </div>
       <MatchLineups match={match} username={username} spriteByName={spriteByName} status={status} />
+      {isProtected && (
+        <p className="match-protected">
+          Alineaciones reveladas: sus Pokémon no se pueden mover hasta el resultado o las {formatTime(protectedUntil!)}.
+        </p>
+      )}
       {!!match.replayIds?.length && (
         <div className="match-replays">
           <span>Replays:</span>

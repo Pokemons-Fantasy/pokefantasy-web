@@ -6,6 +6,7 @@ import { spriteUrl } from '../../utils/sprites';
 import { coinsLabel } from '../../utils/coins';
 import { isPickLocked } from '../../utils/teams';
 import LockChip from './LockChip';
+import { jornadaLock, type LockReason } from '../../utils/express';
 import { swapQuote } from '../../utils/benchSwap';
 import Modal from '../Modal';
 
@@ -19,6 +20,8 @@ interface SwapModalProps {
   onConfirm: (give: string) => void;
   onClose: () => void;
   onBack?: () => void;
+  /** Motivo del bloqueo de cada Pokémon tuyo; sin él, la jornada. */
+  lockReasonOf?: (pick: DraftPick) => LockReason | null;
 }
 
 /**
@@ -26,7 +29,7 @@ interface SwapModalProps {
  * entre los dos tiers: subir de tier cuesta, bajar da monedas. El que se entrega debe estar desbloqueado.
  */
 export default function SwapModal({
-  benchEntry, myPicks, myBalance, tierByName, leagueSettings, swapping, onConfirm, onClose, onBack,
+  benchEntry, myPicks, myBalance, tierByName, leagueSettings, swapping, onConfirm, onClose, onBack, lockReasonOf = jornadaLock,
 }: SwapModalProps) {
   const titleId = useId();
   const [giveTarget, setGiveTarget] = useState<string | null>(null);
@@ -143,7 +146,7 @@ export default function SwapModal({
                   />
                   <span className="pokemon-name">{pick.pokemonName}</span>
                   <TierBadge tier={giveTier} />
-                  {locked && <LockChip jornada={pick.lockedThroughJornada} />}
+                  {locked && <LockChip reason={lockReasonOf(pick)} />}
                 </div>
               );
             })}

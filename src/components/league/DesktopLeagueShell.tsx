@@ -5,6 +5,7 @@ import type { LeaguePhase } from '../../utils/leaguePhase';
 import { leagueMenu, leagueTabs } from '../../utils/leagueNav';
 import PageHeader from '../PageHeader';
 import LeaguePhaseBadge from '../LeaguePhaseBadge';
+import LeagueFormatBadge from '../LeagueFormatBadge';
 import LeagueTabs from './LeagueTabs';
 import LeagueMenu from './LeagueMenu';
 
@@ -35,6 +36,7 @@ export default function DesktopLeagueShell({ league, draftStatus, phase, loading
           <div className="league-bar-title">
             <span className="league-bar-name">{league.name}</span>
             {!loadingDraft && <LeaguePhaseBadge draftStatus={draftStatus} />}
+            <LeagueFormatBadge format={league.format} />
           </div>
           {!loadingDraft && <LeagueMenu items={leagueMenu(phase, isAdmin)} active={section} />}
         </div>
